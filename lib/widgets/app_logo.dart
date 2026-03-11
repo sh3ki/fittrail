@@ -13,21 +13,32 @@ class AppLogo extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: size, height: size,
-          decoration: BoxDecoration(
-            gradient: AppTheme.heroGradient,
-            borderRadius: BorderRadius.circular(size * 0.25),
-            boxShadow: AppTheme.cardShadow,
-          ),
-          child: Center(child: Text('🏃', style: TextStyle(fontSize: size * 0.52))),
+        Image.asset(
+          'assets/images/fittrail logo.png',
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
         ),
         if (showText) ...[
           const SizedBox(width: 10),
           RichText(
             text: TextSpan(children: [
-              TextSpan(text: 'Fit', style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: size * 0.48, fontWeight: FontWeight.w800, color: lightText ? Colors.white : AppTheme.primary)),
-              TextSpan(text: 'Trail', style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: size * 0.48, fontWeight: FontWeight.w400, color: lightText ? Colors.white70 : AppTheme.secondary)),
+              TextSpan(
+                text: 'Fit',
+                style: TextStyle(
+                  fontSize: size * 0.44,
+                  fontWeight: FontWeight.w900,
+                  color: lightText ? Colors.white : AppTheme.primary,
+                ),
+              ),
+              TextSpan(
+                text: 'Trail',
+                style: TextStyle(
+                  fontSize: size * 0.44,
+                  fontWeight: FontWeight.w400,
+                  color: lightText ? Colors.white70 : AppTheme.secondary,
+                ),
+              ),
             ]),
           ),
         ],
