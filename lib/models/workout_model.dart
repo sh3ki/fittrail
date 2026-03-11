@@ -58,10 +58,10 @@ class Workout {
   final int caloriesBurn;
   final List<Exercise> exercises;
   final List<String> tags;
-  final String emoji;
   final bool isFeatured;
   bool isFavorite;
   bool isCompleted;
+  final String? imageUrl;
 
   Workout({
     required this.id,
@@ -72,11 +72,11 @@ class Workout {
     required this.durationMinutes,
     required this.caloriesBurn,
     required this.exercises,
-    required this.tags,
-    required this.emoji,
+    this.tags = const [],
     this.isFeatured = false,
     this.isFavorite = false,
     this.isCompleted = false,
+    this.imageUrl,
   });
 }
 
@@ -99,14 +99,12 @@ class FitnessGoal {
   final int current;
   final int target;
   final String unit;
-  final String emoji;
 
   const FitnessGoal({
     required this.title,
     required this.current,
     required this.target,
     required this.unit,
-    required this.emoji,
   });
 
   double get progress => (current / target).clamp(0.0, 1.0);
