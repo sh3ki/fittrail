@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
+import '../data/fitness_data.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_logo.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -16,109 +17,126 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final logs = MockData.workoutLogs;
+    final logs = FitnessData.workoutLogs;
     final totalCal = logs.fold(0, (s, l) => s + l.caloriesBurned);
     final totalMin = logs.fold(0, (s, l) => s + l.durationMinutes);
 
     return Scaffold(
       backgroundColor: AppTheme.surface,
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 220,
-            pinned: true,
-            backgroundColor: AppTheme.primary,
-            title: const Text('Profile', style: TextStyle(color: Colors.white)),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: BoxDecoration(gradient: AppTheme.blueGradient),
-                child: SafeArea(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SizedBox(height: 16),
-                      Container(
-                        width: 80, height: 80,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 24),
+              const AppLogo(size: 28, showText: true),
+              const SizedBox(height: 16),
+              const Text('Profile', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppTheme.textPrimary)),
+              const SizedBox(height: 24),
+              // Avatar card
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppTheme.primary,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: Image.network(
+                        'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=120&h=120&fit=crop&auto=format',
+                        width: 62, height: 62,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 62, height: 62,
+                          decoration: BoxDecoration(color: AppTheme.accent, borderRadius: BorderRadius.circular(18)),
+                          child: const Center(child: Text('AA', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 22))),
                         ),
-                        child: const Center(child: Text('🏋️', style: TextStyle(fontSize: 40))),
                       ),
-                      const SizedBox(height: 10),
-                      const Text('Alex Athlete', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
-                      const Text('Intermediate • 6 months streak', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Alex Athlete', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20)),
+                          const SizedBox(height: 4),
+                          Text('Intermediate  ·  6 month streak', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ),
-
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Stats row
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: AppTheme.softShadow),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _StatBox(value: '${logs.length}', label: 'Workouts'),
-                        _Div(),
-                        _StatBox(value: '$totalCal', label: 'Cal Burned'),
-                        _Div(),
-                        _StatBox(value: '${totalMin}m', label: 'Active'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  const Text('Settings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 12),
-                  Container(
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: AppTheme.softShadow),
-                    child: Column(
-                      children: [
-                        _Toggle(icon: Icons.notifications_outlined, label: 'Workout Reminders', value: _notifications, onChanged: (v) => setState(() => _notifications = v)),
-                        _Sep(),
-                        _Toggle(icon: Icons.dark_mode_outlined, label: 'Dark Mode', value: _darkMode, onChanged: (v) => setState(() => _darkMode = v)),
-                        _Sep(),
-                        _Toggle(icon: Icons.self_improvement_outlined, label: 'Rest Day Reminders', value: _restReminders, onChanged: (v) => setState(() => _restReminders = v)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  const Text('More', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 12),
-                  Container(
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: AppTheme.softShadow),
-                    child: Column(
-                      children: [
-                        _MenuItem(icon: Icons.emoji_events_outlined, label: 'Achievements', onTap: () {}),
-                        _Sep(),
-                        _MenuItem(icon: Icons.share_outlined, label: 'Share FitTrail', onTap: () {}),
-                        _Sep(),
-                        _MenuItem(icon: Icons.feedback_outlined, label: 'Send Feedback', onTap: () {}),
-                        _Sep(),
-                        _MenuItem(icon: Icons.info_outline, label: 'About FitTrail', onTap: () {}),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Center(child: Text('FitTrail v1.0.0  |  Train. Track. Transform.', style: TextStyle(color: Colors.grey[400], fontSize: 12))),
-                  const SizedBox(height: 20),
-                ],
+              const SizedBox(height: 20),
+              // Stats
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                decoration: BoxDecoration(
+                  color: AppTheme.cardBg,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: AppTheme.cardShadow,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _StatBox(value: '${logs.length}', label: 'Workouts'),
+                    Container(width: 1, height: 40, color: AppTheme.divider),
+                    _StatBox(value: '$totalCal', label: 'Cal Burned'),
+                    Container(width: 1, height: 40, color: AppTheme.divider),
+                    _StatBox(value: '${totalMin}m', label: 'Active'),
+                  ],
+                ),
               ),
-            ),
+              const SizedBox(height: 24),
+              // Settings
+              const Text('Settings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+              const SizedBox(height: 12),
+              Container(
+                decoration: BoxDecoration(
+                  color: AppTheme.cardBg,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: AppTheme.cardShadow,
+                ),
+                child: Column(
+                  children: [
+                    _Toggle(icon: Icons.notifications_outlined, label: 'Workout Reminders', value: _notifications, onChanged: (v) => setState(() => _notifications = v)),
+                    Divider(height: 1, indent: 16, endIndent: 16, color: AppTheme.divider),
+                    _Toggle(icon: Icons.dark_mode_outlined, label: 'Dark Mode', value: _darkMode, onChanged: (v) => setState(() => _darkMode = v)),
+                    Divider(height: 1, indent: 16, endIndent: 16, color: AppTheme.divider),
+                    _Toggle(icon: Icons.self_improvement_outlined, label: 'Rest Day Reminders', value: _restReminders, onChanged: (v) => setState(() => _restReminders = v)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text('More', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+              const SizedBox(height: 12),
+              Container(
+                decoration: BoxDecoration(
+                  color: AppTheme.cardBg,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: AppTheme.cardShadow,
+                ),
+                child: Column(
+                  children: [
+                    _MenuItem(icon: Icons.emoji_events_outlined, label: 'Achievements'),
+                    Divider(height: 1, indent: 16, endIndent: 16, color: AppTheme.divider),
+                    _MenuItem(icon: Icons.share_outlined, label: 'Share FitTrail'),
+                    Divider(height: 1, indent: 16, endIndent: 16, color: AppTheme.divider),
+                    _MenuItem(icon: Icons.feedback_outlined, label: 'Send Feedback'),
+                    Divider(height: 1, indent: 16, endIndent: 16, color: AppTheme.divider),
+                    _MenuItem(icon: Icons.info_outline, label: 'About'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              Center(child: Text('FitTrail v1.0.0', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12))),
+              const SizedBox(height: 30),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -133,20 +151,10 @@ class _StatBox extends StatelessWidget {
     return Column(
       children: [
         Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.primary)),
-        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+        Text(label, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
       ],
     );
   }
-}
-
-class _Div extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Container(width: 1, height: 40, color: Colors.grey[200]);
-}
-
-class _Sep extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Divider(height: 1, indent: 16, endIndent: 16, color: Colors.grey[100]);
 }
 
 class _Toggle extends StatelessWidget {
@@ -161,7 +169,7 @@ class _Toggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: Icon(icon, color: AppTheme.primary),
-      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w500, color: AppTheme.textPrimary)),
       trailing: Switch(value: value, onChanged: onChanged, activeColor: AppTheme.primary),
     );
   }
@@ -170,17 +178,15 @@ class _Toggle extends StatelessWidget {
 class _MenuItem extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
 
-  const _MenuItem({required this.icon, required this.label, required this.onTap});
+  const _MenuItem({required this.icon, required this.label});
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      onTap: onTap,
       leading: Icon(icon, color: AppTheme.primary),
-      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
-      trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w500, color: AppTheme.textPrimary)),
+      trailing: Icon(Icons.chevron_right_rounded, color: AppTheme.textSecondary.withOpacity(0.5), size: 20),
     );
   }
 }
