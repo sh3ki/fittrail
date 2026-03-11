@@ -1,4 +1,4 @@
-package com.portfolio.fittrail
+package com.fittrail.app
 
 import io.flutter.embedding.android.FlutterActivity
 
