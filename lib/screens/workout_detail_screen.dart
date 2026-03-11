@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/fitness_data.dart';
 import '../models/workout_model.dart';
 import '../theme/app_theme.dart';
 
@@ -17,32 +18,61 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
   Widget build(BuildContext context) {
     final w = widget.workout;
     final color = AppTheme.categoryColors[w.category.colorIndex % AppTheme.categoryColors.length];
+    final icon = FitnessData.categoryIcon(w.category);
 
     return Scaffold(
       backgroundColor: AppTheme.surface,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            expandedHeight: 240,
+            expandedHeight: 220,
             pinned: true,
             backgroundColor: color,
-            leading: BackButton(color: Colors.white),
+            leading: GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                margin: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+              ),
+            ),
             actions: [
-              IconButton(
-                icon: Icon(w.isFavorite ? Icons.favorite : Icons.favorite_border, color: Colors.white),
-                onPressed: () => setState(() => w.isFavorite = !w.isFavorite),
+              GestureDetector(
+                onTap: () => setState(() => w.isFavorite = !w.isFavorite),
+                child: Container(
+                  margin: const EdgeInsets.all(8),
+                  width: 40, height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    w.isFavorite ? Icons.favorite : Icons.favorite_border,
+                    color: w.isFavorite ? AppTheme.accent : Colors.white,
+                    size: 20,
+                  ),
+                ),
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [color, color.withOpacity(0.7)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                ),
-                child: Center(child: Text(w.emoji, style: const TextStyle(fontSize: 80))),
-              ),
+              background: w.imageUrl != null
+                  ? Image.network(
+                      w.imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: color.withOpacity(0.15),
+                        child: Center(child: Icon(icon, size: 80, color: color)),
+                      ),
+                    )
+                  : Container(
+                      color: color.withOpacity(0.15),
+                      child: Center(child: Icon(icon, size: 80, color: color)),
+                    ),
             ),
           ),
-
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -57,29 +87,31 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text(w.title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                  Text(w.title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppTheme.textPrimary)),
                   const SizedBox(height: 8),
-                  Text(w.description, style: TextStyle(color: Colors.grey[600], height: 1.5)),
+                  Text(w.description, style: TextStyle(color: AppTheme.textSecondary, height: 1.5, fontSize: 14)),
                   const SizedBox(height: 20),
-
-                  // Stats
+                  // Stats bar
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: AppTheme.softShadow),
+                    decoration: BoxDecoration(
+                      color: AppTheme.cardBg,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: AppTheme.cardShadow,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _Stat('${w.durationMinutes}', 'min', Icons.timer_outlined),
-                        _VDivider(),
-                        _Stat('${w.caloriesBurn}', 'kcal', Icons.local_fire_department_outlined, iconColor: Colors.orange),
-                        _VDivider(),
-                        _Stat('${w.exercises.length}', 'exercises', Icons.list_outlined),
+                        _Stat(Icons.timer_outlined, '${w.durationMinutes}', 'min'),
+                        Container(width: 1, height: 40, color: AppTheme.divider),
+                        _Stat(Icons.local_fire_department_rounded, '${w.caloriesBurn}', 'kcal', iconColor: AppTheme.accent),
+                        Container(width: 1, height: 40, color: AppTheme.divider),
+                        _Stat(Icons.list_rounded, '${w.exercises.length}', 'exercises'),
                       ],
                     ),
                   ),
                   const SizedBox(height: 24),
-
-                  const Text('Exercises', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  const Text('Exercises', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
                   const SizedBox(height: 12),
                   ...w.exercises.asMap().entries.map((entry) {
                     final i = entry.key;
@@ -87,12 +119,19 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), boxShadow: AppTheme.softShadow),
+                      decoration: BoxDecoration(
+                        color: AppTheme.cardBg,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: AppTheme.cardShadow,
+                      ),
                       child: Row(
                         children: [
                           Container(
                             width: 32, height: 32,
-                            decoration: BoxDecoration(gradient: AppTheme.heroGradient, borderRadius: BorderRadius.circular(8)),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primary,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                             child: Center(child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13))),
                           ),
                           const SizedBox(width: 14),
@@ -100,8 +139,8 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(ex.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                                if (ex.notes != null) Text(ex.notes!, style: TextStyle(color: Colors.grey[500], fontSize: 11)),
+                                Text(ex.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppTheme.textPrimary)),
+                                if (ex.notes != null) Text(ex.notes!, style: TextStyle(color: AppTheme.textSecondary, fontSize: 11)),
                               ],
                             ),
                           ),
@@ -109,14 +148,30 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                             ex.durationSeconds > 0
                                 ? '${ex.sets}×${ex.durationSeconds}s'
                                 : '${ex.sets}×${ex.reps} reps',
-                            style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.w700, fontSize: 13),
+                            style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13),
                           ),
                         ],
                       ),
                     );
                   }),
-
                   const SizedBox(height: 24),
+                  // Tags
+                  if (w.tags.isNotEmpty) ...[
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: w.tags.map((tag) => Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: color.withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text('#$tag', style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12)),
+                      )).toList(),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                  // Start Button
                   SizedBox(
                     width: double.infinity,
                     height: 54,
@@ -126,11 +181,14 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                         if (!_started) w.isCompleted = true;
                       }),
                       icon: Icon(_started ? Icons.stop_rounded : Icons.play_arrow_rounded),
-                      label: Text(_started ? 'End Workout' : 'Start Workout', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      label: Text(
+                        _started ? 'End Workout' : 'Start Workout',
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _started ? Colors.grey[700] : AppTheme.primary,
+                        backgroundColor: _started ? AppTheme.dark : AppTheme.primary,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
                     ),
                   ),
@@ -154,33 +212,27 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(8)),
       child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
     );
   }
 }
 
 class _Stat extends StatelessWidget {
-  final String value, label;
   final IconData icon;
+  final String value, label;
   final Color iconColor;
-
-  const _Stat(this.value, this.label, this.icon, {this.iconColor = const Color(0xFF6B7280)});
+  const _Stat(this.icon, this.value, this.label, {this.iconColor = AppTheme.textSecondary});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Icon(icon, color: iconColor, size: 22),
+        Icon(icon, color: iconColor, size: 20),
         const SizedBox(height: 4),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 11)),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppTheme.textPrimary)),
+        Text(label, style: TextStyle(color: AppTheme.textSecondary, fontSize: 11)),
       ],
     );
   }
-}
-
-class _VDivider extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Container(width: 1, height: 44, color: Colors.grey[200]);
 }
